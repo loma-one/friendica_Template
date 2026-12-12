@@ -5,6 +5,17 @@
 	Created on : 27.09.26
 	Updated on : 20.10.26 – Kompatibilität Friendica 2026.08-rc
 	Author     : Kristi H. @kmh@friendica.world feb @feb@loma.ml
+
+	Upstream-Check 20.10.2026 (Zweig 2026.08-rc):
+	- view/global.css (ehemals view/css/global.css) und frio/css/style.css geprüft
+	- Mobile-Block auf neue Hooks umgestellt: #mobile-left-menu,
+	  #search-mobile-btn, body.aside-out, --topbar-first-size,
+	  body.show-nav-labels (statt --show-navbar-labels), #nav-user-linkmenu
+	- Entfernt: #friendica-logo-mask, .menu-avatar, #dropdownMenuTools-xs,
+	  alte Tabbar-Markup-Selektoren, fa-*-Icon-Overrides (Frio nutzt remixicon),
+	  #cboxWrapper (Colorbox wurde durch fancybox ersetzt)
+	- Syntaxfehler behoben: verschachteltes @media, verwaistes },
+	  ungültige Farbwerte, leerer Element-Selektor
 */
 
 :root {
@@ -26,8 +37,8 @@
 	--border-color: $border_color;
 	--thread-level-1-color: #fff; /* Sehr, sehr helles Grau */
 	--thread-level-1-hover-color: #e0e0e0; /* Sehr helles Grau */
-	--thread-level-2-color: #fafafb; /* Sehr helles Grau */
-	--thread-level-2-hover-color: #f0f0f0; /* Helles Grau */
+	--thread-level-2-color: #efeff2; /* Sehr helles Grau */
+	--thread-level-2-hover-color: #e3e3e3; /* Helles Grau */
 	--thread-level-3-color: #e6f7ff; /* Hellblau */
 	--thread-level-3-hover-color: #b3efff; /* Helles Blau */
 	--thread-level-4-color: #e6ffed; /* Hellgrün */
@@ -43,30 +54,42 @@
 	--thread-level-9-color: #e5e5e5; /* Mittleres Grau */
 	--thread-level-9-hover-color: #c9c9c9; /* Dunkelgrau */
 	letter-spacing: 0.01em; /* Lesbarkeit von Text erhöhen */
-	font-weight: 450; /* Lesbarkeit von Text erhöhen */
+	font-weight: 400; /* Lesbarkeit von Text erhöhen */
 }
 
 html body {
-    background-color: var(--background-color);
-    font-size: 15px;
-    padding-top: 125px;
-    font-family: var(--global-font-family);
+	background-color: var(--background-color);
+	font-size: 15px;
+	padding-top: 125px;
+	font-family: var(--global-font-family);
+}
+
+@media (min-width:768px) {
+	.modal-dialog {
+	width: 730px !important;
+	margin:30px auto;
+	right: -81px;
+	}
 }
 
 @media (min-width: 1200px) {
-    .container {
-        width: 1200px;
-    }
+	.container {
+		width: 1200px;
+	}
 
-    .col-lg-7 {
-        width: 63.33333333%;
-    }
+	.col-lg-7 {
+		width: 63.33333333%;
+	}
 }
 
 #topbar-second {
-    height: 60px !important;
-    top: var(--topbar-first-size); /* 2026.08-rc: Core positioniert die zweite Topbar an der ersten */
-    background-color: var(--nav-bg) !important;
+	height: 60px !important;
+	top: var(--topbar-first-size); /* 2026.08-rc: Core positioniert die zweite Topbar an der ersten */
+	background-color: var(--nav-bg);
+}
+
+#topbar-second #navbar-button {
+	margin-top: 5px;
 }
 
 /*======================
@@ -383,6 +406,13 @@ a.btn.btn-primary:not(#back-to-top):not(.form-button-search):focus,
 .btn.btn-primary:not(#back-to-top):not(.form-button-search).active {
 	color: #fff !important;
 	background-color: var(--link-color) !important;
+}
+
+/* Verhindert Shadow Effekte an den Interaktions-Button */
+
+.btn.active, .btn:active {
+  -webkit-box-shadow: none;
+  box-shadow: none;
 }
 
 /* 4. Layout für den Panel-Footer */
@@ -711,7 +741,11 @@ textarea.text-autosize {
 
 #topbar-first #nav-notifications-menu li.notif-entry .media-object a img,
 .notif-item img.notif-image {
-    border-radius: 50%;
+	border-radius: 50%;
+}
+
+ul.notif-network-list li.unseen {
+	background-color: #f6f6f6;
 }
 
 /* ===============
@@ -756,7 +790,11 @@ textarea.text-autosize {
 }
 
 .nav-tabs > li > a {
-	border-radius: 10px 10px 0 0;
+	border-radius: 10px;
+}
+
+.nav-tabs > li.active > a, .nav-tabs > li.active > a:focus, .nav-tabs > li.active > a:hover {
+	border: transparent;
 }
 
 /* Editiertbutton über Editor anheben */
@@ -860,6 +898,13 @@ ul#nav-user-menu {
 	padding-block: 10px;
 }
 
+/* Kalender */
+.vevent {
+  padding: 10px;
+  box-shadow: 0 0 0 1.0px rgba(0, 0, 0, 0.1) inset, 0 1px 1px rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+}
+
 /*=======================
  * Pannel-Einstellungen
  * ======================*/
@@ -914,18 +959,17 @@ ul#nav-user-menu {
 .wall-item-container.thread_level_7,
 .wall-item-container.thread_level_8,
 .wall-item-container.thread_level_9 {
-	margin-left: 0;
+	margin-left: revert-rule;
 }
 
-/* Anpassunf border-left von 5 auf 10 */
 [class*="thread_level_"]:not(.thread_level_1) {
 	position: relative;
-	border-left: 15px solid transparent; /* Abstand des Thead zur Innenlinie */
+	border-left: 0 solid transparent;
 }
 
 .thread_level_1 {
 	position: relative;
-	border-left: 0px;
+	border-left: 0;
 }
 
 [class*="thread_level_"]::before {
@@ -1009,17 +1053,28 @@ a img,
 a video,
 a iframe,
 a object,
-a embed,
-.video-top-wrapper {
+a embed {
 	display: block;
 	margin-right: auto;
 }
 
+/* Video-Wrapper: zentrieren
+   und falsches Loops/aspect-ratio korrigieren */
 .video-top-wrapper {
 	display: block;
 	margin-left: auto;
 	margin-right: auto;
 	width: fit-content;
+	max-width: 100%;
+	aspect-ratio: auto !important;
+	height: auto !important;
+}
+
+.video-top-wrapper > video {
+	display: block;
+	width: 100%;
+	height: auto !important;
+	object-fit: contain;
 }
 
 /* Ausnahme für .network-svg: Keine Zentrierung */
@@ -1031,8 +1086,8 @@ a img.network-svg {
 
 /* Größe Netzwerk Icon */
 .network-svg {
-  width: 18px;
-  height: 18px;
+	width: 18px;
+	height: 18px;
 }
 
 /* Dropdown-Menü-Stile */
@@ -1285,7 +1340,7 @@ body aside img.vcard-photo {
 }
 
 aside .widget h3.p-name {
-	font-size: 32px !important;
+	font-size: 24px !important;
 	text-align: center;
 	word-break: break-word;
 }
@@ -1353,6 +1408,10 @@ aside .widget li:hover {
 }
 
 /* WALL ITEM RESPONSES */
+
+.wall-item-responses > div > p {
+	margin: 0.4em 0;
+}
 .wall-item-responses > div {
 	position: relative;
 }
@@ -1381,7 +1440,7 @@ aside .widget li:hover {
 	background-color: red;
 }
 .wall-item-responses .wall-item-announce > p:first-of-type::before {
-	content: "\f079";
+	content: "\F0FC";
 	background-color: #00c100;
 }
 .wall-item-responses .wall-item-attendyes > p:first-of-type::before {
@@ -1396,14 +1455,33 @@ aside .widget li:hover {
 	content: "\f128";
 	background-color: orange;
 }
+
+/* Grundzustand: eingeklappt, unsichtbar, Klick-Button deaktiviert */
 .wall-item-responses div p[class*="-expanded"] {
+	position: absolute;
+	bottom: 100%;
+	display: block !important; /* verhindert das Core-Klick-Verhalten */
+	height: 0;
+	padding: 0;
+	background-color: transparent;
+	margin-left: 23px;
+	width: 200px;
+	overflow: hidden;
+	transition-duration: .25s;
+	z-index: -1;
+}
+
+/* Hover/Focus des Elternelements: aufklappen */
+.wall-item-responses div:hover p[class*="-expanded"],
+.wall-item-responses div:focus p[class*="-expanded"],
+.wall-item-responses div:active p[class*="-expanded"],
+.wall-item-responses div:focus-within p[class*="-expanded"] {
 	background-color: rgb(255, 255, 255, 0.91);
 	position: absolute;
 	bottom: 100%;
 	padding: 10px;
-	margin-left: 23px;
 	border-radius: 8px;
-	width: 200px;
+	height: auto;
 	max-height: 415px;
 	font-size: 0px;
 	color: transparent;
