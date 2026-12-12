@@ -5,6 +5,18 @@
 	Created on : 27.09.26
 	Updated on : 20.10.26 – Kompatibilität Friendica 2026.08-rc
 	Author     : Kristi H. @kmh@friendica.world feb @feb@loma.ml
+
+	Upstream-Check 20.10.2026 (Zweig 2026.08-rc):
+	- view/global.css (ehemals view/css/global.css) und frio/css/style.css geprüft
+	- Mobile-Block auf neue Hooks umgestellt: #mobile-left-menu,
+	  #search-mobile-btn, body.aside-out, --topbar-first-size,
+	  body.show-nav-labels (statt --show-navbar-labels), #nav-user-linkmenu
+	- Entfernt: #friendica-logo-mask, .menu-avatar, #dropdownMenuTools-xs,
+	  alte Tabbar-Markup-Selektoren, fa-*-Icon-Overrides (Frio nutzt remixicon),
+	  #cboxWrapper (Colorbox wurde durch fancybox ersetzt)
+	- Syntaxfehler behoben: verschachteltes @media, ungültige Farbwerte (#),
+	  leerer Element-Selektor, doppeltes Semikolon
+	- #nav-user-menu nur noch auf Desktop (mobil Slide-In-Offcanvas-Panel)
 */
 
 :root {
@@ -54,6 +66,14 @@ body {
 	font-family: var(--global-font-family);
 }
 
+@media (min-width:768px) {
+  .modal-dialog {
+    width: 730px !important;
+    margin:30px auto;
+    right: -81px;
+  }
+}
+
 @media (min-width: 1200px) {
 	.container {
 	width: 1200px;
@@ -71,6 +91,10 @@ body {
 	top: var(--topbar-first-size);
 	background-color: var(--nav-bg) !important;
 	border-bottom: 1px solid #333;
+}
+
+#topbar-second #navbar-button {
+	margin-top: 5px;
 }
 
 /*==================
@@ -376,6 +400,13 @@ a.btn.btn-primary:not(#back-to-top):not(.form-button-search):focus,
     background-color: var(--link-color) !important;
 }
 
+/* Verhindert Shadow Effekte an den Interaktions-Button */
+
+.btn.active, .btn:active {
+  -webkit-box-shadow: none;
+  box-shadow: none;
+}
+
 /* 4. Layout für den Panel-Footer */
 .panel-footer {
     display: flex;
@@ -665,12 +696,12 @@ a.navbar-brand {
     color: var(--color-link); /* Farbe des Links */
 }
 
-/* Verhindert, dass das Logo beim Drüberfahren abdunkelt */
+/* Verhindert, dass das Logo beim Drüberfahren abdunkelt
 header #banner a:hover #logo-img,
 .navbar-brand a:hover #logo-img,
 header #banner #logo-img:hover {
 	background-color: #0066ff !important;
-}
+}*/
 
 /*=======================
  * Profilinformationen
@@ -801,8 +832,19 @@ textarea.text-autosize {
 }
 
 .nav-tabs > li > a {
-	border-radius: 10px 10px 0 0;
-	border: 1px solid #575757;
+	border-radius: 10px;
+}
+
+.nav-tabs > li.active > a, .nav-tabs > li.active > a:focus, .nav-tabs > li.active > a:hover {
+	border: transparent;
+}
+
+/* Kalender */
+
+.vevent {
+  padding: 10px;
+  box-shadow: 0 0 0 1.0px rgba(0, 0, 0, 0.1) inset, 0 1px 1px rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
 }
 
 /*==================
@@ -1060,7 +1102,6 @@ button, input, select, textarea {
     background-color: #252728 !important;
     color: #b0b3b8;
 }
-
 /* ==================
  * Beitragsthread
  * ==================*/
@@ -1080,18 +1121,17 @@ button, input, select, textarea {
 .wall-item-container.thread_level_7,
 .wall-item-container.thread_level_8,
 .wall-item-container.thread_level_9 {
-	margin-left: 0;
+	margin-left: revert-rule;
 }
 
-/* Anpassunf border-left von 5 auf 10 */
 [class*="thread_level_"]:not(.thread_level_1) {
 	position: relative;
-	border-left: 15px solid transparent; /* Abstand des Thead zur Innenlinie */
+	border-left: 0 solid transparent;
 }
 
 .thread_level_1 {
 	position: relative;
-	border-left: 0px;
+	border-left: 0;
 }
 
 [class*="thread_level_"]::before {
@@ -1315,11 +1355,23 @@ a embed {
 	margin-right: auto;
 }
 
+/* Video-Wrapper: zentrieren
+   und falsches Loops/aspect-ratio korrigieren */
 .video-top-wrapper {
 	display: block;
 	margin-left: auto;
 	margin-right: auto;
 	width: fit-content;
+	max-width: 100%;
+	aspect-ratio: auto !important;
+	height: auto !important;
+}
+
+.video-top-wrapper > video {
+	display: block;
+	width: 100%;
+	height: auto !important;
+	object-fit: contain;
 }
 
 /* Ausnahme für .network-svg: Keine Zentrierung */
@@ -1329,7 +1381,7 @@ a img.network-svg {
 	margin-right: 0;
 }
 
-/* Größe Netzwerk-Icon */
+/* Größe Netzwerk Icon */
 .network-svg {
 	width: 18px;
 	height: 18px;
@@ -1359,12 +1411,6 @@ a img.network-svg {
 
 .nav-tabs {
   border-bottom: 1px solid #575757 !Important;
-}
-
-.nav-tabs > li.active > a,
-.nav-tabs > li.active > a:focus,
-.nav-tabs > li.active > a:hover {
-  border: 1px solid #575757 !Important;
 }
 
 /* Navbar-Formular */
@@ -1645,7 +1691,7 @@ body aside img.vcard-photo {
 }
 
 aside .widget h3.p-name {
-	font-size: 32px !important;
+	font-size: 24px !important;
 	text-align: center;
 	word-break: break-word;
 }
@@ -1723,6 +1769,10 @@ aside .widget li:hover {
 }
 
 /* WALL ITEM RESPONSES */
+
+.wall-item-responses > div > p {
+	margin: 0.4em 0;
+}
 .wall-item-responses > div {
 	position: relative;
 }
@@ -1751,7 +1801,7 @@ aside .widget li:hover {
 	background-color: red;
 }
 .wall-item-responses .wall-item-announce > p:first-of-type::before {
-	content: "\f079";
+	content: "\F0FC";
 	background-color: #00c100;
 }
 .wall-item-responses .wall-item-attendyes > p:first-of-type::before {
@@ -1766,14 +1816,33 @@ aside .widget li:hover {
 	content: "\f128";
 	background-color: orange;
 }
+
+/* Grundzustand: eingeklappt, unsichtbar, Klick-Button deaktiviert */
 .wall-item-responses div p[class*="-expanded"] {
-	background-color: rgb(255, 255, 255, 0.91);
+	position: absolute;
+	bottom: 100%;
+	display: block !important; /* verhindert das Core-Klick-Verhalten */
+	height: 0;
+	padding: 0;
+	background-color: transparent;
+	margin-left: 23px;
+	width: 200px;
+	overflow: hidden;
+	transition-duration: .25s;
+	z-index: -1;
+}
+
+/* Hover/Focus des Elternelements: aufklappen */
+.wall-item-responses div:hover p[class*="-expanded"],
+.wall-item-responses div:focus p[class*="-expanded"],
+.wall-item-responses div:active p[class*="-expanded"],
+.wall-item-responses div:focus-within p[class*="-expanded"] {
+	background-color: rgb(51, 51, 51);
 	position: absolute;
 	bottom: 100%;
 	padding: 10px;
-	margin-left: 23px;
 	border-radius: 8px;
-	width: 200px;
+	height: auto;
 	max-height: 415px;
 	font-size: 0px;
 	color: transparent;
@@ -2118,7 +2187,7 @@ a.tag.label.btn-info:focus,
 
 	.contact-photo-xs {
 		border-radius: 100% !important;
-		border: 1px solid #eee !important;
+		border: 1px solid #252728 !important;
 		height: 38px;
 		width: 38px;
 	}
