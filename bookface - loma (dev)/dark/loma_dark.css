@@ -1,9 +1,22 @@
 /*
 	Name	   : Bookface Dark
-	Version    : 1.3
+	Version    : 1.5-dev
 	Licence    : AGPL
 	Created on : 27.09.26
+	Updated on : 20.10.26 – Kompatibilität Friendica 2026.08-rc
 	Author     : Kristi H. @kmh@friendica.world feb @feb@loma.ml
+
+	Upstream-Check 20.10.2026 (Zweig 2026.08-rc):
+	- view/global.css (ehemals view/css/global.css) und frio/css/style.css geprüft
+	- Mobile-Block auf neue Hooks umgestellt: #mobile-left-menu,
+	  #search-mobile-btn, body.aside-out, --topbar-first-size,
+	  body.show-nav-labels (statt --show-navbar-labels), #nav-user-linkmenu
+	- Entfernt: #friendica-logo-mask, .menu-avatar, #dropdownMenuTools-xs,
+	  alte Tabbar-Markup-Selektoren, fa-*-Icon-Overrides (Frio nutzt remixicon),
+	  #cboxWrapper (Colorbox wurde durch fancybox ersetzt)
+	- Syntaxfehler behoben: verschachteltes @media, ungültige Farbwerte (#),
+	  leerer Element-Selektor, doppeltes Semikolon
+	- #nav-user-menu nur noch auf Desktop (mobil Slide-In-Offcanvas-Panel)
 */
 
 :root {
@@ -53,16 +66,24 @@ body {
 	font-family: var(--global-font-family);
 }
 
-@media (min-width: 1200px) {
-	.container {
-	width: 1200px;
-  }
+@media (min-width:768px) {
+	.modal-dialog {
+	width: 730px !important;
+	margin:30px auto;
+	right: -81px;
+	}
 }
 
 @media (min-width: 1200px) {
-  .col-lg-7 {
-    width: 63.33333333%;
-  }
+	.container {
+	width: 1200px;
+	}
+}
+
+@media (min-width: 1200px) {
+	.col-lg-7 {
+	width: 63.33333333%;
+	}
 }
 
 #topbar-second {
@@ -72,35 +93,39 @@ body {
 	border-bottom: 1px solid #333;
 }
 
+#topbar-second #navbar-button {
+	margin-top: 5px;
+}
+
 /*==================
  * Addon: LibreTranslate
  * ================*/
 
 .libretranslate-trigger::before {
-  content: "\F227";
-  font-family: "remixicon", sans-serif;
-  margin-right: 0.3em;
-  font-size: 1em;
-  vertical-align: middle;
-  speak: none;
+	content: "\F227";
+	font-family: "remixicon", sans-serif;
+	margin-right: 0.3em;
+	font-size: 1em;
+	vertical-align: middle;
+	speak: none;
 }
 
 .libretranslate-trigger {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 0.3em;
-  padding: 2px 4px !important;
-  cursor: pointer;
-  border-radius: 4px !important;
-  font-size: 10px !important;
-  font-weight: 500 !important;
-  text-decoration: none !important;
-  margin: 1px !important;
-  background-image: none !important;
-  background-color: #333 !important;
-  box-shadow: none !important;
-  color: #b1b1b1 !important;
-  text-shadow: none !important;
+	display: inline-flex !important;
+	align-items: center;
+	gap: 0.3em;
+	padding: 2px 4px !important;
+	cursor: pointer;
+	border-radius: 4px !important;
+	font-size: 10px !important;
+	font-weight: 500 !important;
+	text-decoration: none !important;
+	margin: 1px !important;
+	background-image: none !important;
+	background-color: #333 !important;
+	box-shadow: none !important;
+	color: #b1b1b1 !important;
+	text-shadow: none !important;
 }
 
 /* ===============
@@ -209,6 +234,10 @@ button img {
   right: 40px;
 }
 
+.fakelink > h3::before {
+  padding-right: 1px;
+}
+
 /* ===============
  * Toolbar
  * ===============*/
@@ -230,7 +259,7 @@ button img {
 
 .nav-menu {
 	position: relative;
-	display: inline-order; /* Fallback */
+	/* display: inline-order; ungültiger Wert entfernt – Fallback unnötig */
 	display: inline-block;
 	padding-bottom: 5px;
 }
@@ -247,10 +276,18 @@ button img {
 	border-radius: 2px;
 }
 
+/* ====================
+ * Icongröße Topbar Mitte
+ * =====================*/
+
 /* Icongröße Topbar Mitte */
 .ri-xl {
-	font-size: 1.875em;
+	/*font-size: 1.875em;*/
 }
+.ri-arrow-down-s-line::before {
+  content: "\EA4D" !important;
+}
+
 
 #topbar-first .topbar-nav i {
 	font-size: 30px;
@@ -308,6 +345,18 @@ button img {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
+	position: relative;
+	bottom: 12px;
+}
+
+.wall-item-container > .wall-item-bottom {
+	position: relative;
+	bottom: 12px;
+}
+
+.wall-item-bottom .btn-link.fakelink {
+	position: static;
+	bottom: auto;
 }
 
 /* Icon nur für den "Load more comments"-Button */
@@ -355,20 +404,6 @@ button img {
  * Button Einstellungen speichern & Position
  * =============================*/
 
-/* Allgemeine Basis-Regeln  */
-/*#adminpage a.btn:not(#back-to-top),
-.settings-submit,
-input[type="submit"]:not(.form-button-search),
-button[type="submit"]:not(#back-to-top):not(.form-button-search),
-#photos-upload-submit {
-	background-color: var(--link-color) !important;
-	color: #fff !important;
-	border: none !important;
-	box-shadow: none !important;
-	border-radius: 10px !important;
-	margin-left: 5px;
-}*/
-
 /* Spezifische Primär-Buttons */
 .btn.btn-primary:not(#back-to-top):not(.form-button-search) {
 	background-color: var(--link-color) !important;
@@ -385,11 +420,18 @@ a.btn.btn-primary:not(#back-to-top):not(.form-button-search):focus,
     background-color: var(--link-color) !important;
 }
 
+/* Verhindert Shadow Effekte an den Interaktions-Button */
+
+.btn.active, .btn:active {
+  -webkit-box-shadow: none;
+  box-shadow: none;
+}
+
 /* 4. Layout für den Panel-Footer */
 .panel-footer {
     display: flex;
     justify-content: flex-end;
-    background-color: var(--background-image) !important;
+    background-color: #252728 !important;
 }
 
 /*================================
@@ -402,6 +444,14 @@ a.btn.btn-primary:not(#back-to-top):not(.form-button-search):focus,
 	-webkit-box-shadow: 0 0 2px #828282;
 	-moz-box-shadow: 0 0 2px #828282;
 	border-radius: 12px;
+}
+
+/*=====================
+ * Editor Modal
+ * ====================*/
+
+#profile-jot-submit-wrapper > li > .btn-link {
+  padding: 10px 12px;
 }
 
 /*======================
@@ -577,6 +627,7 @@ a.tag.label:not(.border-primary):hover bdi a,
 .button-likes::after { content: "Like"; }
 [id^="dislike-"]::after { content: "Dislike"; }
 .wall-item-actions-right .dropdown-toggle::after,
+.button-likes.emoji-react::after { content: "React"; }
 .more-links .dropdown-toggle::after { content: "More"; }
 
 /* Teilen-Button über ID-Anfang ansprechen */
@@ -596,6 +647,7 @@ a.tag.label:not(.border-primary):hover bdi a,
 [lang="de"] [id^="shareMenuOptions-"]::after { content: "Teilen"; }
 [lang="de"] .wall-item-emoji::after { content: "Reaktion"; }
 [lang="de"] .wall-item-actions-right .dropdown-toggle::after,
+[lang="de"] .button-likes.emoji-react::after { content: "Reagieren"; }
 [lang="de"] .more-links .dropdown-toggle::after { content: "Mehr"; }
 
 /* Französisch */
@@ -605,6 +657,7 @@ a.tag.label:not(.border-primary):hover bdi a,
 [lang="fr"] [id^="shareMenuOptions-"]::after { content: "Partager"; }
 [lang="fr"] .wall-item-emoji::after { content: "Réaction"; }
 [lang="fr"] .wall-item-actions-right .dropdown-toggle::after,
+[lang="fr"] .button-likes.emoji-react::after { content: "Réagir"; }
 [lang="fr"] .more-links .dropdown-toggle::after { content: "Plus"; }
 
 /* Spanisch */
@@ -614,6 +667,7 @@ a.tag.label:not(.border-primary):hover bdi a,
 [lang="es"] [id^="shareMenuOptions-"]::after { content: "Compartir"; }
 [lang="es"] .wall-item-emoji::after { content: "Reacción"; }
 [lang="es"] .wall-item-actions-right .dropdown-toggle::after,
+[lang="es"] .button-likes.emoji-react::after { content: "Reaccionar"; }
 [lang="es"] .more-links .dropdown-toggle::after { content: "Más"; }
 
 /* Dänisch */
@@ -623,6 +677,7 @@ a.tag.label:not(.border-primary):hover bdi a,
 [lang="da"] [id^="shareMenuOptions-"]::after { content: "Del"; }
 [lang="da"] .wall-item-emoji::after { content: "Reaktion"; }
 [lang="da"] .wall-item-actions-right .dropdown-toggle::after,
+[lang="da"] .button-likes.emoji-react::after { content: "Reager"; }
 [lang="da"] .more-links .dropdown-toggle::after { content: "Mere"; }
 
 /* Italienisch */
@@ -632,6 +687,7 @@ a.tag.label:not(.border-primary):hover bdi a,
 [lang="it"] [id^="shareMenuOptions-"]::after { content: "Condividi"; }
 [lang="it"] .wall-item-emoji::after { content: "Reazione"; }
 [lang="it"] .wall-item-actions-right .dropdown-toggle::after,
+[lang="it"] .button-likes.emoji-react::after { content: "Reagisci"; }
 [lang="it"] .more-links .dropdown-toggle::after { content: "Altro"; }
 
 /* Verhindert Texturen am more Button */
@@ -679,6 +735,18 @@ header #banner a:hover #logo-img,
 .navbar-brand a:hover #logo-img,
 header #banner #logo-img:hover {
 	background-color: #0066ff !important;
+}
+
+/*===================
+ * Deck-Ansicht
+ * =================*/
+
+.friendica-column {
+	background: var(--nav-bg) !Important;
+}
+
+.notification-stream-header img {
+	border-radius: 50px !Important;
 }
 
 /*=======================
@@ -810,8 +878,37 @@ textarea.text-autosize {
 }
 
 .nav-tabs > li > a {
-	border-radius: 10px 10px 0 0;
-	border: 1px solid #575757;
+	border-radius: 10px;
+}
+
+.nav-tabs > li.active > a, .nav-tabs > li.active > a:focus, .nav-tabs > li.active > a:hover {
+	border: transparent;
+}
+
+/*=======================
+ * Anzeige attachment
+ * ====================*/
+
+.body-attach {
+	margin: 1em 0;
+}
+
+.body-attach > a {
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 1px dashed #999;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Kalender */
+
+.vevent {
+  padding: 10px;
+  box-shadow: 0 0 0 1.0px rgba(0, 0, 0, 0.1) inset, 0 1px 1px rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
 }
 
 /*==================
@@ -911,14 +1008,14 @@ ul.notif-network-list li.unseen {
   background-color: transparent;
 }
 
-/* Startseite: Verhindert Button Farbe */
+/* Startseite: Verhindert Button Farbe
+   (ungültige Farbwerte "#" korrigiert – Rendering unverändert) */
 .nav.navbar-nav.navbar-right {
-    background-color: # !important;
+    background: transparent !important;
 }
 
 .nav.navbar-nav.navbar-right .btn.btn-primary {
     background: transparent;
-    color: #;
     border-radius: 25px;
 }
 
@@ -947,6 +1044,7 @@ sup {
 .side-link-link, aside .widget li a {
 	padding-top: 2px;
 	padding-bottom: 2px;
+	padding-left: 3px;
 }
 
 /* Seitennavigation Widgets */
@@ -1068,7 +1166,6 @@ button, input, select, textarea {
     background-color: #252728 !important;
     color: #b0b3b8;
 }
-
 /* ==================
  * Beitragsthread
  * ==================*/
@@ -1076,10 +1173,6 @@ button, input, select, textarea {
 /* Dropdown More */
 .dropdown-menu > li > a {
 	--link-color: #252728;
-}
-
-/* fügt eine farbige Linie für Kommentare ein*/
-Element {
 }
 
 /* Thread mit einem durchgehenden Faden, der die Profilbilder verbindet */
@@ -1092,18 +1185,17 @@ Element {
 .wall-item-container.thread_level_7,
 .wall-item-container.thread_level_8,
 .wall-item-container.thread_level_9 {
-	margin-left: 0;
+	margin-left: revert-rule;
 }
 
-/* Anpassunf border-left von 5 auf 10 */
 [class*="thread_level_"]:not(.thread_level_1) {
 	position: relative;
-	border-left: 15px solid transparent; /* Abstand des Thead zur Innenlinie */
+	border-left: 0 solid transparent;
 }
 
 .thread_level_1 {
 	position: relative;
-	border-left: 0px;
+	border-left: 0;
 }
 
 [class*="thread_level_"]::before {
@@ -1313,6 +1405,35 @@ Element {
 	transition-timing-function: linear;
 }
 
+/* =========================
+ * Netzwerk Benachrichtigungen
+ * ========================*/
+
+.notification-stream-header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 48px;
+	padding: 0 16px;
+	box-sizing: border-box;
+}
+
+.notification-stream-emoji {
+	margin-left: auto;
+}
+
+.notification-stream-header img {
+	margin-left: auto;
+	border-radius: 50%;
+}
+
+.notification-stream-header span:last-of-type {
+	flex: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
 /* ========================================
  *Zentriert alle Medienelemente (Bilder, Videos, iframes)
  ========================================*/
@@ -1327,11 +1448,23 @@ a embed {
 	margin-right: auto;
 }
 
+/* Video-Wrapper: zentrieren
+   und falsches Loops/aspect-ratio korrigieren */
 .video-top-wrapper {
 	display: block;
 	margin-left: auto;
 	margin-right: auto;
 	width: fit-content;
+	max-width: 100%;
+	aspect-ratio: auto !important;
+	height: auto !important;
+}
+
+.video-top-wrapper > video {
+	display: block;
+	width: 100%;
+	height: auto !important;
+	object-fit: contain;
 }
 
 /* Ausnahme für .network-svg: Keine Zentrierung */
@@ -1341,7 +1474,7 @@ a img.network-svg {
 	margin-right: 0;
 }
 
-/* Größe Netzwerk-Icon */
+/* Größe Netzwerk Icon */
 .network-svg {
 	width: 18px;
 	height: 18px;
@@ -1371,12 +1504,6 @@ a img.network-svg {
 
 .nav-tabs {
   border-bottom: 1px solid #575757 !Important;
-}
-
-.nav-tabs > li.active > a,
-.nav-tabs > li.active > a:focus,
-.nav-tabs > li.active > a:hover {
-  border: 1px solid #575757 !Important;
 }
 
 /* Navbar-Formular */
@@ -1428,7 +1555,7 @@ ul.tabs li:hover:not(.active) a {
 	border-color: #333;
 	-webkit-box-shadow: inset 0 1px 3px rgba(0,0,0,.05),0 1px 0 rgba(255,255,255,.1);
 	box-shadow: inset 0 1px 3px rgb(51, 51, 51),0 1px 0 rgb(51, 51, 51);
-	background-color: var(--background-color);;
+	background-color: var(--background-color);
 	border: 1px solid #333;
 	border-top-color: rgb(51, 51, 51);
 	border-right-color: rgb(51, 51, 51);
@@ -1483,10 +1610,14 @@ ul.tabs li:hover:not(.active) a {
 	font-size: 15px;
 }
 
-#nav-user-menu {
-	background-color: var(--nav-bg) !important;
-	min-width: 250px !important;
-	border-radius: 10px;
+/* 2026.08-rc: #nav-user-menu ist mobil ein Slide-In-Offcanvas-Panel.
+   Diese Regel nur noch auf Desktop anwenden. */
+@media (min-width: 991px) {
+	#nav-user-menu {
+		background-color: var(--nav-bg) !important;
+		min-width: 250px !important;
+		border-radius: 10px;
+	}
 }
 
 .template-icon {
@@ -1653,7 +1784,7 @@ body aside img.vcard-photo {
 }
 
 aside .widget h3.p-name {
-	font-size: 32px !important;
+	font-size: 24px !important;
 	text-align: center;
 	word-break: break-word;
 }
@@ -1730,11 +1861,8 @@ aside .widget li:hover {
 	margin-left: 10px;
 }
 
-/* WALL ITEM RESPONSES */
-.wall-item-responses > div {
-	position: relative;
-}
-.wall-item-responses > div > p:first-of-type::before,
+/* WALL ITEM INTERACTIONS */
+
 .hide-comments::before,
 .hide-comments-total::before {
 	display: inline-block;
@@ -1750,65 +1878,45 @@ aside .widget li:hover {
 	line-height: 16px;
 	border-radius: 50%;
 }
-.wall-item-responses .wall-item-like > p:first-of-type::before {
-	content: "\F206";
-	background-color: #0066ff;
+
+.wall-item-interactions {
+    position: relative;
 }
-.wall-item-responses .wall-item-dislike > p:first-of-type::before {
-	content: "\F204";
-	background-color: red;
+.wall-item-interactions .wall-item-interaction::before {
+	display: inline-block;
+	margin-right: 3px;
+	font-family: remixicon;
+	font-weight: lighter;
+	font-size: 12px;
+	text-align: center;
+	color: white;
+	width: 20px;
+	height: 20px;
+	padding: 2px;
+	line-height: 16px;
+	border-radius: 50%;
+	vertical-align: middle;
 }
-.wall-item-responses .wall-item-announce > p:first-of-type::before {
-	content: "\f079";
-	background-color: #00c100;
+
+.wall-item-interactions .wall-item-interaction-reshares::before {
+    content: "\F0FC";
+    background-color: #00c100;
 }
-.wall-item-responses .wall-item-attendyes > p:first-of-type::before {
-	content: "\f00c";
-	background-color: #00c100;
+.wall-item-interactions .wall-item-interaction-likes::before {
+    content: "\F206";
+    background-color: #0066ff;
 }
-.wall-item-responses .wall-item-attendno > p:first-of-type::before {
-	content: "\f00d";
-	background-color: red;
+.wall-item-interactions .wall-item-interaction-dislikes::before {
+    content: "\F204";
+    background-color: red;
 }
-.wall-item-responses .wall-item-attendmaybe > p:first-of-type::before {
-	content: "\f128";
-	background-color: orange;
+.wall-item-interactions .wall-item-interaction-quotes::before {
+    content: "\F6E7";
+    background-color: #ff9900;
 }
-.wall-item-responses div p[class*="-expanded"] {
-	background-color: rgb(255, 255, 255, 0.91);
-	position: absolute;
-	bottom: 100%;
-	padding: 10px;
-	margin-left: 23px;
-	border-radius: 8px;
-	width: 200px;
-	max-height: 415px;
-	font-size: 0px;
-	color: transparent;
-	overflow: hidden;
-	box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.3);
-	z-index: 10;
-}
-.wall-item-responses div p[class*="-expanded"]:hover,
-.wall-item-responses div p[class*="-expanded"]:focus {
-	overflow-y: auto;
-}
-.wall-item-responses div p[class*="-expanded"] a {
-	color: var(--link-color) !important;
-	display: block;
-	max-width: 100%;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-	font-size: 14px;
-	overflow: hidden;
-	text-decoration: none;
-}
-.wall-item-responses div p[class*="-expanded"] a:nth-of-type(74) {
-	overflow: visible;
-}
-.wall-item-responses div p[class*="-expanded"] a:nth-of-type(74)::after {
-	content: "and others...";
-	display: block;
+.wall-item-interactions .wall-item-interaction-reactions::before {
+    content: "\F1AF";
+    background-color: #cc00cc;
 }
 
 .pagination .pager_next a,
@@ -1902,9 +2010,7 @@ p.wall-item-announce,
 	border-radius: 50%;
 }
 
-#cboxWrapper {
-	border-radius: 10px;
-}
+/* #cboxWrapper entfernt: Colorbox wurde in Friendica durch fancybox ersetzt */
 
 .label-primary {
 	background-color: #1f91ca;
@@ -2082,6 +2188,7 @@ a.tag.label.btn-info:focus,
 		border-bottom-left-radius:  10px;
 	}
 }
+
 /*	Small Laptop Screens
 	Some tablets in Landscape Orientation
 	=====================================
@@ -2097,6 +2204,7 @@ a.tag.label.btn-info:focus,
 		width: 140px !important;
 	}
 }
+
 /* Frio breakpoints for smaller profile pic */
 @media screen and (min-width:991px) and (max-width:1199px){
 	.contact-block-img {
@@ -2112,6 +2220,7 @@ a.tag.label.btn-info:focus,
 		display: block !important;
 	}
 }
+
 /*	Large Tablets in Portrait Orientation
 	=====================================
 */
@@ -2122,150 +2231,126 @@ a.tag.label.btn-info:focus,
 		padding: 0 !important;
 		margin: 8px 10px;
 	}
+
 	.contact-photo-xs {
-	border-radius: 100% !important;
-	border: 1px solid #eee !important;
-	height: 38px;
-	width: 38px;
-}
-		#friendica-logo-mask {
-			display: block !important;
-		}
+		border-radius: 100% !important;
+		border: 1px solid #252728 !important;
+		height: 38px;
+		width: 38px;
+	}
+
 	/* hide search box - no room */
-    #search-box {
-        display: none;
-    }
-    	/* show mobile search toggle */
-    	#topbar-first .navbar-toggle[data-target="#search-mobile"]{
-    		display: block !important;
-    		position: fixed !important;
-    		left: 115px;
-    		top:    0px;
-    		z-index: 10;
-    	}
-    	/* force display of mobile search box */
-    	#search-mobile {
-    		top: 115px !important;
-    		border-color: var(--border-color);
-    	}
-    		#search-mobile .navbar-form {
-    			padding: 10px;
-    		}
-    			#search-mobile input {
-    				width: 100%;
-    			}
-    			#search-mobile .form-button-search {
-    				border-radius: 50px !important;
-    			}
-    		#search-mobile .col-xs-12 {
-    			background-color: var(--nav-bg);
-    		}
-    			#search-mobile.collapse.in,
-    			#search-mobile.collapse.in * {
-    				display: block !important;
-    			}
-		#topbar-first .navbar-toggle[data-target="aside"] {
-			position: fixed;
-			top: 0px;
-			left: 55px;
-			z-index: 10;
+	#search-box {
+		display: none;
+	}
+
+	/* show mobile search toggle (2026.08-rc: eigene ID #search-mobile-btn) */
+	#search-mobile-btn {
+		display: block !important;
+		position: fixed !important;
+		left: 115px;
+		top: 0px;
+		z-index: 10;
+	}
+
+	/* force display of mobile search box */
+	#search-mobile {
+		top: 115px !important;
+		border-color: var(--border-color);
+	}
+		#search-mobile .navbar-form {
+			padding: 10px;
 		}
-		/* change aside toggle icon */
-		.navbar-toggle .fa-ellipsis-v::before,
-		#topbar-first .navbar-toggle[data-target="aside"] .fa-angle-double-right::before {
-			content: "\f152";
+			#search-mobile input {
+				width: 100%;
+			}
+			#search-mobile .form-button-search {
+				border-radius: 50px !important;
+			}
+		#search-mobile .col-xs-12 {
+			background-color: var(--nav-bg);
 		}
-		body.aside-out .navbar-toggle .fa-ellipsis-v::before,
-		body.aside-out #topbar-first .navbar-toggle[data-target="aside"] .fa-angle-double-right::before {
-			content: "\f191";
-		}
+			#search-mobile.collapse.in,
+			#search-mobile.collapse.in * {
+				display: block !important;
+			}
+
+	/* Aside-Toggle unten links (2026.08-rc: #mobile-left-menu mit remixicon) */
+	#mobile-left-menu {
+		position: fixed;
+		top: 0px;
+		left: 55px;
+		z-index: 10;
+	}
+
+	/* Pfeil spiegelnd, wenn das Offcanvas offen ist (neuer Hook body.aside-out) */
+	body.aside-out #mobile-left-menu i {
+		transform: scaleX(-1);
+	}
+
 	#topbar-first .nav > .account {
 		right: 24px;
 	}
+
 	#nav-user-linkmenu.open .user-title {
 		display: block !important;
 	}
+
 	/* navbar labels will not fit for tablets in portrait */
 	#topbar-first .nav > li > a::after,
-	#topbar-first .topbar-nav #nav-notification::after{
+	#topbar-first .topbar-nav #nav-notification::after {
 		display: none !important;
 	}
-    #jotOpen span,
-    #search-save span,
-    #mention-link span {
-        display: none;
-    }
-    	#jotOpen i,
-    	#search-save i,
-    	#mention-link i {
-    		width: 100%;
-    		text-align: center;
-    	}
-    #mention-link {
-    	padding: 0 8px !important;
-    }
-    #mention-link span:last-of-type {
-        display: none;
-    }
-    .offcanvas-right-overlay,
-    aside::before {
-    	background-color: rgba(255, 255, 255, 0.4);
-    }
+
+	#jotOpen span,
+	#search-save span,
+	#mention-link span {
+		display: none;
+	}
+
+	#jotOpen i,
+	#search-save i,
+	#mention-link i {
+		width: 100%;
+		text-align: center;
+	}
+
+	#mention-link {
+		padding: 0 8px !important;
+	}
+
+	#mention-link span:last-of-type {
+		display: none;
+	}
+
+	.offcanvas-right-overlay,
+	aside::before {
+		background-color: rgba(255, 255, 255, 0.4);
+	}
+
 	/* Profile Aside Mobile */
 	body.mod-contact .row:has(.coverphoto) #content,
 	body.mod-profile .row:has(.coverphoto) #content,
 	body.mod-photos  .row:has(.coverphoto) #content {
 		margin-top: 350px;
 	}
-		/* This is for old browsers that do not understand either @supports or :has() */
+
+	@supports selector(:has(*)){
 		body.mod-contact aside,
 		body.mod-photos  aside,
 		body.mod-profile aside {
-			position: absolute !important;
+			position: fixed !important;
 		}
-		/* only seen on your own Contacts Page */
-		@supports not selector(:has(*)){
-			body.mod-contact #peoplefind-sidebar::before {
-				content: '\f0c0';
-				font-family: ForkAwesome;
-				font-size: 150px;
-				position: fixed;
-				top: 175px;
-				left: 0;
-				right: 0;
-				text-align: center;
-				color: var(--nav-icon-color);
-				opacity: .5;
-				z-index: -1;
-				transition-duration: .5s;
-				transition-property: left;
-			}
-				body.mod-contact aside.canvas-sliding #peoplefind-sidebar::before,
-				body.mod-contact aside.canvas-slid #peoplefind-sidebar::before {
-					left: 50%;
-				}
+		body.mod-contact aside:has(#peoplefind-sidebar) + #content {
+			margin-top: 0;
 		}
-		@supports selector(:has(*)){
-			/* for browsers that DO understand both @supports and :has() */
-			body.mod-contact aside,
-			body.mod-photos  aside,
-			body.mod-profile aside {
-				position: fixed !important;
-			}
-			body.mod-contact aside:has(#peoplefind-sidebar) + #content {
+		@supports not (background: -webkit-named-image(i)) {
+			body.mod-profile aside:not(:has(*)) + #content {
 				margin-top: 0;
 			}
-			/* Fix Scheduled Posts Page spacing
-				Note: aside not :empty because of whitespace,
-				:blank works but is poorly supported,
-				:not(has(*)) works but not in old browsers
-			*/
-			@supports not (background: -webkit-named-image(i)) {
-				body.mod-profile aside:not(:has(*)) + #content {
-					margin-top: 0;
-				}
-			}
 		}
+	}
+
 	body.mod-contact aside,
 	body.mod-photos  aside,
 	body.mod-profile aside {
@@ -2277,112 +2362,123 @@ a.tag.label.btn-info:focus,
 		transition-duration: .5s !important;
 		z-index: auto;
 	}
-		body.mod-contact aside.canvas-slid,
-		body.mod-photos  aside.canvas-slid,
-		body.mod-profile aside.canvas-slid {
-			left: 0px !important;
-			right: auto !important;
-			z-index: 20;
-		}
-		body.mod-contact aside #profile-photo-wrapper,
-		body.mod-photos  aside #profile-photo-wrapper,
-		body.mod-profile aside #profile-photo-wrapper {
-			position: fixed;
-			top: 150px;
-			left: 50%;
-			height: 150px;
-			width:  150px;
-			margin-left: -75px;
-			transition-timing-function: ease-in-out;
-			transition-duration: .3s;
-			transition-property: all;
-		}
-		body.mod-contact .profile-header h3.p-name,
-		body.mod-photos  .profile-header h3.p-name,
-		body.mod-profile .profile-header h3.p-name {
-			position: fixed;
-			width: 100%;
-			top: 300px;
-			left: 50%;
-			margin-left: -50%;
-			transition-timing-function: ease-in-out;
-			transition-duration: .3s;
-			transition-property: all;
 
+	/* Offcanvas offen: Jasny-Klasse .canvas-slid UND neuer Hook body.aside-out */
+	body.aside-out.mod-contact aside,
+	body.aside-out.mod-photos  aside,
+	body.aside-out.mod-profile aside,
+	body.mod-contact aside.canvas-slid,
+	body.mod-photos  aside.canvas-slid,
+	body.mod-profile aside.canvas-slid {
+		left: 0px !important;
+		right: auto !important;
+		z-index: 20;
+	}
+
+	body.mod-contact aside #profile-photo-wrapper,
+	body.mod-photos  aside #profile-photo-wrapper,
+	body.mod-profile aside #profile-photo-wrapper {
+		position: fixed;
+		top: 150px;
+		left: 50%;
+		height: 150px;
+		width:  150px;
+		margin-left: -75px;
+		transition-timing-function: ease-in-out;
+		transition-duration: .3s;
+		transition-property: all;
+	}
+
+	body.mod-contact .profile-header h3.p-name,
+	body.mod-photos  .profile-header h3.p-name,
+	body.mod-profile .profile-header h3.p-name {
+		position: fixed;
+		width: 100%;
+		top: 300px;
+		left: 50%;
+		margin-left: -50%;
+		transition-timing-function: ease-in-out;
+		transition-duration: .3s;
+		transition-property: all;
+	}
+
+	body.mod-contact .profile-header .p-addr,
+	body.mod-photos  .profile-header .p-addr,
+	body.mod-profile .profile-header .p-addr {
+		position: fixed;
+		width: 50%;
+		top: 400px;
+		left: 50%;
+		margin-left: -25%;
+		transition-timing-function: ease-in-out;
+		transition-duration: .3s;
+		transition-property: all;
+	}
+
+	/* centered in right-hand side (offenes Offcanvas) */
+	body.mod-contact aside.canvas-slid #profile-photo-wrapper,
+	body.mod-photos  aside.canvas-slid #profile-photo-wrapper,
+	body.mod-profile aside.canvas-slid #profile-photo-wrapper {
+		margin-left: -225px;
+	}
+	body.mod-contact aside.canvas-slid .profile-header h3.p-name,
+	body.mod-photos  aside.canvas-slid .profile-header h3.p-name,
+	body.mod-profile aside.canvas-slid .profile-header h3.p-name {
+		margin-left: calc(-50% - 150px);
+	}
+	body.mod-contact aside.canvas-slid .profile-header .p-addr,
+	body.mod-photos  aside.canvas-slid .profile-header .p-addr,
+	body.mod-profile aside.canvas-slid .profile-header .p-addr {
+		margin-left: calc(-25% - 150px);
+	}
+
+	/* bounce effect (während des Slidings) */
+	body.mod-contact aside.canvas-sliding #profile-photo-wrapper,
+	body.mod-photos  aside.canvas-sliding #profile-photo-wrapper,
+	body.mod-profile aside.canvas-sliding #profile-photo-wrapper {
+		margin-left: -150px;
+	}
+	body.mod-contact aside.canvas-sliding .profile-header h3.p-name,
+	body.mod-photos  aside.canvas-sliding .profile-header h3.p-name,
+	body.mod-profile aside.canvas-sliding .profile-header h3.p-name {
+		margin-left: calc(-50% - 75px);
+	}
+	body.mod-contact aside.canvas-sliding .profile-header .p-addr,
+	body.mod-photos  aside.canvas-sliding .profile-header .p-addr,
+	body.mod-profile aside.canvas-sliding .profile-header .p-addr {
+		margin-left: -300px;
+	}
+
+	/* Cover Photo Mobile */
+	.coverphoto.canvas-sliding,
+	.coverphoto.canvas-slid {
+		left: 0px !important;
+		right: 0px !important;
+		bottom: 0px;
+		background-color: var(--background-color);
+		overflow: visible;
+	}
+		.coverphoto.canvas-slid::after {
+			content: '';
+			position: absolute;
+			top: 500px;
+			left: 0px;
+			width: 100%;
+			height: 500%;
+			display: block;
+			background-color: var(--background-color);
 		}
-		body.mod-contact .profile-header .p-addr,
-		body.mod-photos  .profile-header .p-addr,
-		body.mod-profile .profile-header .p-addr {
-			position: fixed;
-			width: 50%;
-			top: 400px;
-			left: 50%;
-			margin-left: -25%;
-			transition-timing-function: ease-in-out;
-			transition-duration: .3s;
-			transition-property: all;
-		}
-			/* bounce effect */
-			body.mod-contact aside.canvas-sliding #profile-photo-wrapper,
-			body.mod-photos  aside.canvas-sliding #profile-photo-wrapper,
-			body.mod-profile aside.canvas-sliding #profile-photo-wrapper {
-				margin-left: -150px;
-			}
-			body.mod-contact aside.canvas-sliding .profile-header h3.p-name,
-			body.mod-photos  aside.canvas-sliding .profile-header h3.p-name,
-			body.mod-profile aside.canvas-sliding .profile-header h3.p-name {
-				margin-left: calc(-50% - 75px);
-			}
-			body.mod-contact aside.canvas-sliding .profile-header .p-addr,
-			body.mod-photos  aside.canvas-sliding .profile-header .p-addr,
-			body.mod-profile aside.canvas-sliding .profile-header .p-addr {
-				margin-left: -300px;
-			}
-			/* centered in right-hand side */
-			body.mod-contact aside.canvas-slid #profile-photo-wrapper,
-			body.mod-photos  aside.canvas-slid #profile-photo-wrapper,
-			body.mod-profile aside.canvas-slid #profile-photo-wrapper {
-				margin-left: -225px;
-			}
-			body.mod-contact aside.canvas-slid .profile-header h3.p-name,
-			body.mod-photos  aside.canvas-slid .profile-header h3.p-name,
-			body.mod-profile aside.canvas-slid .profile-header h3.p-name {
-				margin-left: calc(-50% - 150px);
-			}
-			body.mod-contact aside.canvas-slid .profile-header .p-addr,
-			body.mod-photos  aside.canvas-slid .profile-header .p-addr,
-			body.mod-profile aside.canvas-slid .profile-header .p-addr {
-				margin-left: calc(-25% - 150px);
-			}
-		/* Cover Photo Mobile */
-		.coverphoto.canvas-sliding,
-    	.coverphoto.canvas-slid{
-    		left: 0px !important;
-    		right: 0px !important;
-    		bottom: 0px;
-    		background-color: var(--background-color);
-    		overflow: visible;
-    	}
-    		.coverphoto.canvas-slid::after {
-    			content: '';
-    			position: absolute;
-    			top: 500px;
-    			left: 0px;
-    			width: 100%;
-    			height: 500%;
-    			display: block;
-    			background-color: var(--background-color);
-    		}
-		.wall-item-responses div p[class*="-expanded"] {
-			overflow-y: auto;
-		}
+
+	.wall-item-responses div p[class*="-expanded"] {
+		overflow-y: auto;
+	}
 }
+
 /*	Most Phones in Portrait Orientation
 	Large Screen Phones in Landscape Orientation
 	Some Small tablets in Portrait Orientation
 	======================================
 */
-
 @media screen and (max-width: 768px), (max-height: 480px) and (max-width: 960px) and (orientation: landscape) {
 
 	/* ==========================================
@@ -2424,8 +2520,8 @@ a.tag.label.btn-info:focus,
 
 	/*==========================================
 	 *  Ausblenden der Reaction Beschreibungen
+	 * (Syntaxfix: kein verschachteltes @media mehr)
 	 * =========================================*/
-	@media screen and (max-width: 768px), (max-height: 480px), (max-width: 960px) and (orientation: landscape) {
 	/* Deutsche und andere Sprachvarianten (z. B. de-DE, de-AT) */
 	[lang|="de"] .button-comments::after,
 	[lang|="de"] .button-announces::after,
@@ -2456,153 +2552,106 @@ a.tag.label.btn-info:focus,
 	/* Fallback für .wall-item-emoji::after (kein lang-Attribut) */
 	.wall-item-emoji::after {
 		content: "";
-		/* oder: display: none; */
 	}
 
-/* ==========================================
-   2. DEV-FIX: Obere Headerzeile (Logo, Titel, Profil)
-   ========================================== */
+	/* ==========================================
+	   2. DEV-FIX: Obere Headerzeile (Logo, Titel, Profil)
+	   ========================================== */
 
-/* Zwingt das Friendica-Logo (großes blaues F) fest oben links in die Ecke */
-#banner,
-.navbar-brand,
-#friendica-logo-mask,
-#topbar-first .navbar-header a img:not(.avatar) {
-    position: fixed !important;
-    top: 8px !important;
-    left: 10px !important;
-    display: block !important;
-    visibility: visible !important;
-    height: 44px !important;
-    width: 44px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    z-index: 1000 !important;
-}
+	/* Friendica-Logo (jetzt <i id="logo-img">, kein #friendica-logo-mask mehr)
+	   fest oben links in die Ecke */
+	#banner,
+	.navbar-brand {
+		position: fixed !important;
+		top: 8px !important;
+		left: 10px !important;
+		display: block !important;
+		visibility: visible !important;
+		height: 44px !important;
+		width: 44px !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		z-index: 1000 !important;
+	}
 
-.modal {
-  z-index: 10001;
-}
+	.modal {
+		z-index: 10001;
+	}
 
-/* Stellt sicher, dass das Logo-Bild/die Maske die volle Box ausfüllt */
-#friendica-logo-mask,
-.navbar-brand img,
-#banner img {
-	display: block !important;
-	visibility: visible !important;
-	width: 100% !important;
-	height: 100% !important;
-}
+	/* Stellt sicher, dass das Logo-Icon die volle Box ausfüllt */
+	#logo-img,
+	.navbar-brand #logo-img,
+	#banner #logo-img {
+		display: block !important;
+		visibility: visible !important;
+		width: 100% !important;
+		height: 100% !important;
+	}
 
-/* Obere Menüleiste positionieren */
-#topbar-second {
-	top: 0;
-	padding: 0 65px;
-	height: 60px;
-	z-index: 100;
-	background-color: var(--nav-bg) !important;
-	border-bottom: 1px solid #333;
-}
+	/* Obere Menüleiste positionieren
+	   (Dark: 40px-Höhe, mit #333-Border und Schatten) */
+	#topbar-second {
+		height: 40px;
+		top: 0;
+		padding: 0 65px;
+		z-index: 1029;
+		background-color: var(--nav-bg) !important;
+		background-image: none;
+		-webkit-box-shadow: 0 1px 10px rgba(0, 0, 0, 0.1);
+		-moz-box-shadow: 0 1px 10px rgba(0, 0, 0, 0.1);
+		box-shadow: 0 1px 10px rgba(0, 0, 0, 0.1);
+		border-bottom: 1px solid #333;
+	}
 
-#topbar-second {
-  height: 40px;
-  top: none;
-  background-color: var(--nav-bg) !important;
-  z-index: 1029;
-  background-image: none;
-  -webkit-box-shadow: 0 1px 10px rgba(0, 0, 0, 0.1);
-  -moz-box-shadow: 0 1px 10px rgba(0, 0, 0, 0.1);
-  box-shadow: 0 1px 10px rgba(0, 0, 0, 0.1);
-  border-bottom: 1px solid #333;
-}
+	#topbar-second div.container {
+		margin: 0 auto;
+		width: 100%;
+	}
 
-#topbar-second div.container {
-	margin: 0 auto;
-	width: 100%;
-}
+	/* 2026.08-rc: #tabmenu wird per JS mit section .tabbar-wrapper befüllt */
+	#topbar-second #tabmenu {
+		width: 100%;
+	}
 
-#topbar-second #tabmenu {
-	width: 100%;
-}
+	#topbar-second .tabbar-wrapper ul.tabs li a {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 
-#topbar-second #tabmenu ul.tabbar.hidden-xs {
-	display: none !important;
-}
+	.tabbar-wrapper__link {
+		max-width: 100px;
+	}
 
-#topbar-second #tabmenu ul.tabbar.visible-xs {
-	display: block !important;
-}
+	/* Avatar (2026.08-rc: #nav-user-linkmenu > #avatar) auf allen Geräten fest positionieren */
+	#topbar-first #nav-user-linkmenu,
+	#topbar-first .nav > li:has(img.avatar) {
+		position: fixed !important;
+		display: block !important;
+		visibility: visible !important;
+		top: 10px !important;
+		right: 10px !important;
+		left: auto !important;
+		bottom: auto !important;
+		z-index: 100010 !important;
+		margin: 0 !important;
+		padding: 0 !important;
+	}
 
-#topbar-second ul.tabbar {
-	text-align: center;
-	max-width: 100%;
-}
+	/* Avatar-Bild als Kreis erzwingen */
+	#topbar-first #nav-user-linkmenu img.avatar,
+	#topbar-first .nav > li img.avatar {
+		border-radius: 50% !important;
+		width: 40px !important;
+		height: 40px !important;
+		object-fit: cover !important;
+		display: block !important;
+		margin: 0 !important;
+	}
 
-#topbar-second ul.tabbar > li:first-of-type {
-	max-width: 75%;
-	overflow: hidden;
-	margin-right: 50px;
-}
-
-#topbar-second ul.tabbar li:first-of-type ul.tabs,
-#topbar-second ul.tabbar li:first-of-type ul.tabs li {
-	max-width: 100%;
-	width: 100%;
-	height: 100%;
-}
-
-#topbar-second ul.tabbar li:first-of-type ul.tabs li a {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-#topbar-second ul.tabbar > li:last-of-type {
-	margin-left: -50px;
-	border-bottom: 4px solid var(--link-color);
-}
-
-#topbar-second ul.tabbar > li:last-of-type li.dropdown {
-	margin-left: 0 !important;
-}
-
-#dropdownMenuTools-xs {
-	height: 60px;
-}
-
-/* Avatar auf allen Geräten fest positionieren */
-#topbar-first .nav > .account,
-#topbar-first ul.nav li:has(img.avatar),
-#topbar-first .menu-avatar {
-	position: fixed !important;
-	display: block !important;
-	visibility: visible !important;
-	top: 10px !important;
-	right: 10px !important;
-	left: auto !important;
-	bottom: auto !important;
-	z-index: 100010 !important;
-	margin: 0 !important;
-	padding: 0 !important;
-}
-
-/* Avatar-Bild als Kreis erzwingen */
-#topbar-first .nav > .account img.avatar,
-#topbar-first ul.nav li img.avatar,
-#topbar-first .menu-avatar img.avatar {
-	border-radius: 50% !important;
-	width: 40px !important;
-	height: 40px !important;
-	object-fit: cover !important;
-	display: block !important;
-	margin: 0 !important;
-}
-
-@media (max-width: 768px) {
 	/* Username im Dropdown-Menü ausblenden */
 	#topbar-first .nav > .account .dropdown-menu .user-title,
-	#topbar-first ul.nav li:has(img.avatar) .dropdown-menu .user-title,
-	#topbar-first .menu-avatar .dropdown-menu .user-title {
+	#topbar-first ul.nav li:has(img.avatar) .dropdown-menu .user-title {
 		display: none !important;
 	}
 
@@ -2611,16 +2660,10 @@ a.tag.label.btn-info:focus,
 		display: none;
 	}
 
-	/* Verhindert das Verschieben des Dropdowns (z. B. "Lokale Gemeinschaft") */
-	.tabbar-wrapper__link {
-		max-width: 100px;
+	/* Caret im Avatar-Bereich ausblenden */
+	#topbar-first .nav > .account span.caret {
+		display: none !important;
 	}
-}
-
-/* Caret im Avatar-Bereich ausblenden */
-#topbar-first .nav > .account span.caret {
-	display: none !important;
-}
 
 	/* ==========================================
 		3. DEV-FIX: Untere Navbar (Saubere Icons für den Daumen)
@@ -2630,7 +2673,7 @@ a.tag.label.btn-info:focus,
 		bottom: 0;
 		position: fixed !important;
 		width: 100% !important;
-		height: 55px !important;
+		height: var(--topbar-first-size, 55px) !important;
 		box-shadow: 2px 0px 5px var(--shadowglow);
 		z-index: 9999;
 	}
@@ -2668,14 +2711,18 @@ a.tag.label.btn-info:focus,
 		justify-content: center !important;
 		align-items: center !important;
 		flex: 1 1 auto !important;
-		height: 55px !important;
+		height: var(--topbar-first-size, 55px) !important;
 		margin: 0 !important;
 		right: 20px;
 	}
 
-	#topbar-first .nav > li > a::after,
-	#topbar-first .topbar-nav #nav-notification::after {
-		display: var(--show-navbar-labels) !important;
+	/* 2026.08-rc: Labels steuern sich über body.show-nav-labels statt
+	   der entfernten Variable --show-navbar-labels */
+	#topbar-first .nav-label {
+		display: none;
+	}
+	body.show-nav-labels #topbar-first .nav-label {
+		display: block;
 	}
 
 	#topbar-first .topbar-nav .nav-segment {
@@ -2694,28 +2741,18 @@ a.tag.label.btn-info:focus,
 		z-index: 10000;
 	}
 
-	/* Sidebar-Toggle unten links platzieren */
-	#topbar-first .navbar-toggle[data-target="aside"] {
+	/* Sidebar-Toggle unten links platzieren (2026.08-rc: #mobile-left-menu) */
+	#mobile-left-menu {
 		position: fixed;
 		top: auto;
 		left: auto;
 		bottom: 5px;
 	}
 
-	.navbar-toggle .fa-ellipsis-v::before,
-	#topbar-first .navbar-toggle[data-target="aside"] .fa-angle-double-right::before {
-		content: "\f152";
-	}
-
-	body.aside-out .navbar-toggle .fa-ellipsis-v::before,
-	body.aside-out #topbar-first .navbar-toggle[data-target="aside"] .fa-angle-double-right::before {
-		content: "\f191";
-	}
-
 	/* ==========================================
 		4. Suche & Floating Action Buttons (FAB)
 		========================================== */
-	#topbar-first .navbar-toggle[data-target="#search-mobile"] {
+	#search-mobile-btn {
 		position: relative !important;
 		display: block !important;
 		top: 0;
@@ -2724,16 +2761,12 @@ a.tag.label.btn-info:focus,
 		margin: 0;
 	}
 
-	#topbar-first .navbar-toggle[data-target="#search-mobile"]:not(.collapsed) {
+	#search-mobile-btn:not(.collapsed) {
 		color: var(--link-color);
 		border-bottom: 3px solid var(--link-color);
 		background-color: transparent !important;
 		border-radius: 0 !important;
 		margin-top: 0px;
-	}
-
-	#topbar-first .navbar-toggle[data-target="#search-mobile"]:not(.collapsed) .fa-search::before {
-		content: '\f00e';
 	}
 
 	#search-mobile { top: 60px !important; }
@@ -2745,13 +2778,11 @@ a.tag.label.btn-info:focus,
 	#search-box { display: none !important; }
 
 	#search-save { width: 100px !important; }
-	#search-save .fa-plus::after { content: var(--follow-button-text); }
-	#search-save .fa-floppy-o::after { content: var(--save-button-text); }
 
 	/* Floating Action Buttons (Jot, Save, Mention) */
 	#jotOpen, #search-save, #mention-link {
 		position: fixed;
-		bottom: 65px;
+		bottom: calc(var(--topbar-first-size, 55px) + 10px);
 		right: 10px;
 		border-radius: 100% !important;
 		height: 50px;
@@ -2768,17 +2799,12 @@ a.tag.label.btn-info:focus,
 		top: 2px;
 	}
 
-	#search-save .fa-plus::after,
-	#search-save .fa-floppy-o::after { display: none; }
-	#search-save .fa-plus::before,
-	#search-save .fa-floppy-o::before { content: '\f0c7' !important; }
-
-	.fa-edit::before,
-	.fa-pencil-square-o::before { content: "\f040"; }
-
+	/* "Delete selected items"-FAB jetzt an der Bottom-Nav ausrichten,
+	   statt am alten Topbar-Offset (Core nutzt --topbar-first-size) */
 	#item-delete-selected {
-		top: 60px;
+		top: auto;
 		right: 10px;
+		bottom: calc(var(--topbar-first-size, 55px) + 70px);
 	}
 
 	/* ==========================================
@@ -2787,7 +2813,7 @@ a.tag.label.btn-info:focus,
 	#nav-notifications-menu {
 		position: fixed;
 		top: 60px;
-		bottom: 51px;
+		bottom: calc(var(--topbar-first-size, 55px) - 4px);
 		left: 0;
 		right: 0;
 		width: 100% !important;
@@ -2848,7 +2874,7 @@ a.tag.label.btn-info:focus,
 		top: 58px;
 		left: 0px;
 		right: 0px;
-		bottom: 50px;
+		bottom: calc(var(--topbar-first-size, 55px) - 5px);
 		width: 100% !important;
 		overflow: auto !important;
 		overflow-x: hidden !important;
@@ -2941,7 +2967,7 @@ a.tag.label.btn-info:focus,
 	}
 	.dropdown-mobile-jot ul.dropdown-menu li { margin: 3px auto; }
 	.dropdown-mobile-jot ul.dropdown-menu .btn-link { min-width: 90%; }
-	}
+}
 
 /* LOGIN AND INFO SCREENS */
 body.mod-home {
@@ -2968,18 +2994,11 @@ body.mod-home {
 	box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.1);
 }
 
-.mod-home #nav-about .fa-info {
-	line-height: 24px;
-	width: auto;
-	display: block;
-}
-
 @media screen and (max-width: 768px) {
-	.mod-home #nav-about .fa-info {
+	.mod-home #nav-about i {
 		line-height: 32px;
 	}
 }
-
 
 /* Problemumgehung iOS Sichtbarkeit Profilbild */
 body.mod-profile #profile-photo-wrapper {
